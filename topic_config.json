@@ -1,0 +1,20 @@
+{
+  "code": "2.5",
+  "title": "面向 RL 后训练的高性能“训推零误差”（0 Mismatch）推理优化与验证框架",
+  "direction": "方向二 · Post-training",
+  "required_packages": [
+    "torch",
+    "vllm",
+    "verl"
+  ],
+  "required_commands": [
+    "git",
+    "lean"
+  ],
+  "required_paths": [
+    "data/cases"
+  ],
+  "hardware_notes": [
+    "GPU 环境；Lean 4 工具链本机待装验"
+  ]
+}
