@@ -67,3 +67,30 @@
 - 判据硬门：用例集可重复跑，不一致算子按差量级排序落盘；多少差算零须 Mentor 预注册容差后才判通过/不通过。
 - 当前阻塞/下一步：GPU 训推双侧正式验证环境待确认。
 - 依据：本地五簇深挖档案 `aiht2027-research/dossiers/systems-hardware-cluster.md §2.6`（外部数字仅引用其中已核验标注者，未核实项不得引用）。本节是研究设计回写，不代表核心原型已完成。
+
+## 本轮实测（2026-12-16 全做批次）
+
+CPU 小算子数值对齐用例集框架已落地（`src/op_alignment.py`，仅标准库+numpy 2.3.5；本机无 torch 已探针复核，本轮不装）。`scripts/run_demo.py` 跑 10 个固定种子用例，结果写 `results/demo.json`（逐用例 max/mean/rel 差、按 max_abs_diff 降序、初判类别、容差未预注册标注），`tests/test_op_alignment.py` 共 11 项加仓内原有 3 项 = 14 tests 全绿（`Ran 14 tests ... OK`）。
+
+实测差表（按 max_abs_diff 降序；容差未预注册，全部 NOT_JUDGED、不下通过结论）：
+
+| 用例 | max_abs_diff | mean_abs_diff | max_rel_diff | 初判 | 备注 |
+| --- | --- | --- | --- | --- | --- |
+| rowsum_pairwise_vs_seq | 4.395e-03 | 9.270e-04 | 6.473e-07 | 累加顺序敏感 | 长度 1024 行求和，pairwise vs 顺序累加 |
+| matmul_blocked_order | 6.676e-06 | 7.162e-07 | 3.241e-07 | 累加顺序敏感 | 32×48×16，整块 dot vs K 分块顺序累加 |
+| matmul_precision | 1.907e-06 | 3.662e-07 | 9.259e-08 | 精度敏感 | float64 累加 vs float32 分块累加 |
+| layernorm_accum_order | 9.537e-07 | 2.268e-07 | 2.743e-07 | 累加顺序敏感 | 向量化 vs 逐元素顺序累加 mean/var |
+| layernorm_precision | 2.384e-07 | 6.106e-08 | 6.858e-08 | 精度敏感 | float64 vs float32 内部计算 |
+| softmax_accum_order | 2.980e-08 | 1.908e-09 | 2.209e-07 | 累加顺序敏感 | 向量化求和 vs 逐行顺序求和 |
+| topk_precision_flip | 2.980e-08 | 2.980e-08 | 2.980e-08 | 精度敏感 | 近并列值（差 2^-25）：两侧 top1 下标一致率 0.0 |
+| softmax_precision | 1.490e-08 | 1.019e-09 | 1.105e-07 | 精度敏感 | float64 vs float32 |
+| layernorm_identical_control | 0 | 0 | 0 | 一致 | 同实现对照组 |
+| topk_consistent | 0 | 0 | 0 | 一致 | 全排序 vs argpartition，下标一致率 1.0 |
+
+初判计数：一致 2、累加顺序敏感 4、精度敏感 4。复跑命令：`python3 scripts/run_demo.py`；`python3 -m unittest discover -s tests -v`。
+
+限制（写死，不外推）：
+
+- 本轮是 numpy 双实现演示（参考实现 vs 变形实现），**不等于**真实训推引擎 torch/vLLM 双侧核对：同一用例接口下 torch 双实现的代码路径已写在 `src/op_alignment.py` 模块docstring 与 `run_case_torch`（未装 torch 时明确抛错），装好 CPU torch 后按该接线把 impl_a/impl_b 换成 torch 路径、复用同一指标/初判/判定函数即可。
+- 初判规则（差为零→一致；累加 dtype 不同→精度敏感；同 dtype 不同累加顺序→累加顺序敏感）是可复跑启发式，不是正式归因；真实栈（verl × vLLM）上的来源判定须另做。
+- 容差待预注册：多少差算「零」须 Mentor 预注册后 `ToleranceConfig` 才下通过/不通过；默认口径只报告差量级（`judge` 返回 NOT_JUDGED、passed=null），不预设任何默认容差数值。

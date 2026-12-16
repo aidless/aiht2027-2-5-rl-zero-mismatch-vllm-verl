@@ -25,6 +25,9 @@ python3 src/env_probe.py
 
 # 把探针报告存盘
 python3 src/env_probe.py --output results/env_probe.json
+
+# CPU 小算子数值对齐用例集（标准库+numpy，无 torch 时只报差量级、不判通过）
+python3 scripts/run_demo.py   # 结果写 results/demo.json
 ```
 
 ## 课题要点（官网摘要）
@@ -49,6 +52,7 @@ python3 src/env_probe.py --output results/env_probe.json
 
 - [x] `python3 -m unittest discover -s tests -v` 输出 `OK`。
 - [x] `python3 src/env_probe.py --output results/env_probe.json` 能生成报告（缺件如实列出）。
+- [x] CPU 小算子对齐用例集可跑：`python3 scripts/run_demo.py` 写 `results/demo.json`（numpy 双实现演示；容差未预注册，只报差量级不判通过，实测见 `RESEARCH.md` 本轮实测节）。
 - [ ] 核心原型在真实数据或真实硬件上跑通，并有同口径对照数字。
 - [ ] 全部结论能由仓库里的命令和原始结果复跑得到。
 

@@ -1,0 +1,261 @@
+{
+  "topic": "2.5 CPU 小算子数值对齐用例集（numpy 双实现演示）",
+  "torch_available": false,
+  "torch_extension": "同一 OpCase 接口接 torch 双实现：路径A=torch CPU eager 参考（manual_seed(seed)+use_deterministic_algorithms(True)），路径B=torch 变形实现（分块累加/torch.compile/目标推理核）；输入 generate_inputs() 产出的 numpy 数组经 torch.from_numpy(x.copy()) 转换、输出经 .detach().numpy() 转回，再走同一 compute_metrics/classify_source/judge。详见 src/op_alignment.py run_case_torch。",
+  "tolerance": {
+    "preregistered": false,
+    "status": "NOT_JUDGED",
+    "passed": null,
+    "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+  },
+  "n_cases": 10,
+  "ranked_by_max_abs_diff": [
+    {
+      "name": "rowsum_pairwise_vs_seq",
+      "op": "row_sum",
+      "shape": [
+        16,
+        1024
+      ],
+      "dtype": "float32",
+      "seed": 13,
+      "impl_a": "row_sum_pairwise",
+      "impl_b": "row_sum_seq",
+      "variant_kind": "accumulation_order",
+      "max_abs_diff": 0.00439453125,
+      "mean_abs_diff": 0.000926971435546875,
+      "max_rel_diff": 6.472763760808077e-07,
+      "category": "累加顺序敏感",
+      "category_en": "accumulation-order-sensitive",
+      "index_match_rate": null,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    },
+    {
+      "name": "matmul_blocked_order",
+      "op": "matmul",
+      "shape": [
+        32,
+        48,
+        16
+      ],
+      "dtype": "float32",
+      "seed": 11,
+      "impl_a": "matmul_ref",
+      "impl_b": "matmul_blocked_k8",
+      "variant_kind": "accumulation_order",
+      "max_abs_diff": 6.67572021484375e-06,
+      "mean_abs_diff": 7.162088877521455e-07,
+      "max_rel_diff": 3.240728738041711e-07,
+      "category": "累加顺序敏感",
+      "category_en": "accumulation-order-sensitive",
+      "index_match_rate": null,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    },
+    {
+      "name": "matmul_precision",
+      "op": "matmul",
+      "shape": [
+        32,
+        48,
+        16
+      ],
+      "dtype": "float32",
+      "seed": 11,
+      "impl_a": "matmul_f64",
+      "impl_b": "matmul_f32_blocked",
+      "variant_kind": "precision",
+      "max_abs_diff": 1.9073486328125e-06,
+      "mean_abs_diff": 3.661734808702022e-07,
+      "max_rel_diff": 9.259223251168838e-08,
+      "category": "精度敏感",
+      "category_en": "precision-sensitive",
+      "index_match_rate": null,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    },
+    {
+      "name": "layernorm_accum_order",
+      "op": "layernorm",
+      "shape": [
+        8,
+        64
+      ],
+      "dtype": "float32",
+      "seed": 20251216,
+      "impl_a": "layernorm_vec",
+      "impl_b": "layernorm_seq",
+      "variant_kind": "accumulation_order",
+      "max_abs_diff": 9.5367431640625e-07,
+      "mean_abs_diff": 2.2675521904602647e-07,
+      "max_rel_diff": 2.743205576991802e-07,
+      "category": "累加顺序敏感",
+      "category_en": "accumulation-order-sensitive",
+      "index_match_rate": null,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    },
+    {
+      "name": "layernorm_precision",
+      "op": "layernorm",
+      "shape": [
+        8,
+        64
+      ],
+      "dtype": "float32",
+      "seed": 20251216,
+      "impl_a": "layernorm_f64",
+      "impl_b": "layernorm_f32",
+      "variant_kind": "precision",
+      "max_abs_diff": 2.384185791015625e-07,
+      "mean_abs_diff": 6.105619831942022e-08,
+      "max_rel_diff": 6.85801441280309e-08,
+      "category": "精度敏感",
+      "category_en": "precision-sensitive",
+      "index_match_rate": null,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    },
+    {
+      "name": "softmax_accum_order",
+      "op": "softmax",
+      "shape": [
+        8,
+        64
+      ],
+      "dtype": "float32",
+      "seed": 7,
+      "impl_a": "softmax_stable",
+      "impl_b": "softmax_seq",
+      "variant_kind": "accumulation_order",
+      "max_abs_diff": 2.9802322387695312e-08,
+      "mean_abs_diff": 1.9084609448327683e-09,
+      "max_rel_diff": 2.2091760557569528e-07,
+      "category": "累加顺序敏感",
+      "category_en": "accumulation-order-sensitive",
+      "index_match_rate": null,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    },
+    {
+      "name": "topk_precision_flip",
+      "op": "topk",
+      "shape": [
+        8,
+        20
+      ],
+      "dtype": "float64",
+      "seed": 19,
+      "impl_a": "topk_f64",
+      "impl_b": "topk_f32_rounded",
+      "variant_kind": "precision",
+      "max_abs_diff": 2.9802322387695312e-08,
+      "mean_abs_diff": 2.9802322387695312e-08,
+      "max_rel_diff": 2.980232149951692e-08,
+      "category": "精度敏感",
+      "category_en": "precision-sensitive",
+      "index_match_rate": 0.0,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    },
+    {
+      "name": "softmax_precision",
+      "op": "softmax",
+      "shape": [
+        8,
+        64
+      ],
+      "dtype": "float32",
+      "seed": 7,
+      "impl_a": "softmax_f64",
+      "impl_b": "softmax_f32",
+      "variant_kind": "precision",
+      "max_abs_diff": 1.4901161193847656e-08,
+      "mean_abs_diff": 1.0185772225668188e-09,
+      "max_rel_diff": 1.1045879058670186e-07,
+      "category": "精度敏感",
+      "category_en": "precision-sensitive",
+      "index_match_rate": null,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    },
+    {
+      "name": "layernorm_identical_control",
+      "op": "layernorm",
+      "shape": [
+        8,
+        64
+      ],
+      "dtype": "float32",
+      "seed": 20251216,
+      "impl_a": "layernorm_vec",
+      "impl_b": "layernorm_vec",
+      "variant_kind": "identical",
+      "max_abs_diff": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_rel_diff": 0.0,
+      "category": "一致",
+      "category_en": "consistent",
+      "index_match_rate": null,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    },
+    {
+      "name": "topk_consistent",
+      "op": "topk",
+      "shape": [
+        16,
+        50
+      ],
+      "dtype": "float32",
+      "seed": 17,
+      "impl_a": "topk_full_sort",
+      "impl_b": "topk_argpartition",
+      "variant_kind": "identical",
+      "max_abs_diff": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_rel_diff": 0.0,
+      "category": "一致",
+      "category_en": "consistent",
+      "index_match_rate": 1.0,
+      "verdict": {
+        "status": "NOT_JUDGED",
+        "passed": null,
+        "note": "容差未预注册：仅报告差量级，不下通过/不通过结论；多少差算「零」须 Mentor 预注册容差后才判通过/不通过。"
+      }
+    }
+  ],
+  "categories_summary": {
+    "一致": 2,
+    "累加顺序敏感": 4,
+    "精度敏感": 4
+  }
+}
